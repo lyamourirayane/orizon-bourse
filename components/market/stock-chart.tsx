@@ -4,6 +4,7 @@ import * as React from "react";
 import { Maximize2, X } from "lucide-react";
 import { Section, TEXT_LINK } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
+import { useFullScreen } from "@/lib/client/use-full-screen";
 import { t } from "@/lib/i18n";
 import { tvSymbol, tvUrl, type Company } from "@/lib/market/companies";
 import { cn } from "@/lib/utils";
@@ -11,29 +12,12 @@ import { TradingViewWidget } from "./tradingview";
 
 /** Graphique d'analyse : chandeliers, volumes, moyenne mobile, outils de dessin et plein écran. */
 export function StockChart({ company, fallback }: { company: Company; fallback: React.ReactNode }) {
-  const [full, setFull] = React.useState(false);
+  const { full, setFull, opener, closer } = useFullScreen();
   const [failed, setFailed] = React.useState(false);
   // Une seule moyenne : le widget les trace toutes de la même couleur. Une société récente n'a pas encore 50 séances.
   const sessions = company.listed ? 20 : 50;
-  const opener = React.useRef<HTMLButtonElement>(null);
-  const closer = React.useRef<HTMLButtonElement>(null);
   // Lu une seule fois : changer la configuration recharge le graphique et efface les tracés.
   const [narrow] = React.useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches);
-
-  React.useEffect(() => {
-    if (!full) return;
-    const button = opener.current;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    closer.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-      button?.focus();
-    };
-  }, [full]);
 
   return (
     <Section

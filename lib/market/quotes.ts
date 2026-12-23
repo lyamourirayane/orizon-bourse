@@ -7,6 +7,13 @@ export interface Quote {
   change: number | null;
   /** Performance depuis le 1er janvier publiée par la source, en pourcentage. */
   ytd: number | null;
+  /** Performances sur une semaine et un mois, en pourcentage. */
+  week?: number | null;
+  month?: number | null;
+  /** Montant échangé pendant la dernière séance, en dirhams. */
+  turnover?: number | null;
+  /** Nombre moyen de titres échangés par séance, sur 30 séances (10 pour une introduction récente). */
+  avgVolume?: number | null;
 }
 export type Quotes = Record<string, Quote>;
 
@@ -17,7 +24,7 @@ export interface HistoryPoint {
 export type History = Record<string, HistoryPoint[]>;
 
 /** Ordre des colonnes demandées au screener (voir lib/server/quotes.ts). */
-export const SCAN_COLUMNS = ["name", "description", "close", "change", "Perf.YTD", "Perf.Y", "Perf.6M", "Perf.3M", "Perf.1M", "Perf.W"] as const;
+export const SCAN_COLUMNS = ["name", "description", "close", "change", "Perf.YTD", "Perf.Y", "Perf.6M", "Perf.3M", "Perf.1M", "Perf.W", "Value.Traded", "average_volume_30d_calc", "average_volume_10d_calc"] as const;
 export type ScanRow = { d: (string | number | null)[] };
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -37,7 +44,7 @@ export function parseQuotes(rows: ScanRow[]): Quotes {
     const code = normalizeCode(String(row.d[0] ?? ""));
     const price = num(row.d[2]);
     if (!known(code) || price === null || price <= 0 || out[code]) continue;
-    out[code] = { price, change: num(row.d[3]), ytd: num(row.d[4]) };
+    out[code] = { price, change: num(row.d[3]), ytd: num(row.d[4]), week: num(row.d[9]), month: num(row.d[8]), turnover: num(row.d[10]), avgVolume: num(row.d[11]) ?? num(row.d[12]) };
   }
   return out;
 }

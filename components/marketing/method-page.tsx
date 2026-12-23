@@ -16,6 +16,7 @@ export function MethodPage() {
         t("Quand la source ne répond pas, le dernier relevé reste affiché avec son heure, et aucun ordre n'est exécuté à ce prix."),
         t("En 2026, la performance depuis janvier se mesure depuis la clôture du 31 décembre 2025. À partir de 2027, elle reprend le chiffre publié par TradingView."),
         t("La petite courbe sur un an relie au plus sept cours connus. Aucun point intermédiaire n'est inventé."),
+        t("Sur la carte du marché, la liquidité est le nombre moyen de titres échangés par séance sur 30 séances, multiplié par le cours. Une introduction récente se mesure sur 10 séances, ou à défaut sur la dernière."),
       ],
     },
     {

@@ -1,6 +1,6 @@
 # Orizon Bourse
 
-Site d'apprentissage de la Bourse de Casablanca : 82 sociétés cotées, portefeuille virtuel de 100 000 MAD, 14 modules de cours avec quiz, ligues, actualités, macroéconomie et simulateurs. En français, en anglais et en arabe.
+Site d'apprentissage de la Bourse de Casablanca : 82 sociétés cotées, portefeuille virtuel de 100 000 MAD, 14 modules de cours avec quiz, carte du marché en direct, ligues, actualités, macroéconomie et simulateurs. En français, en anglais et en arabe.
 
 Outil pédagogique : aucun ordre n'est transmis au marché et rien n'y constitue un conseil en investissement.
 

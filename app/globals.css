@@ -63,6 +63,12 @@
   --chart-5: oklch(0.871 0.006 264);
   --chart-grid: oklch(0.955 0.006 264);
   --chart-text: oklch(0.469 0.006 264);
+
+  /* Carte du marché : texte blanc à 4,5:1 au moins sur toute l'échelle */
+  --map-flat: oklch(0.5 0.015 264);
+  --map-up: #15803d;
+  --map-down: #b91c1c;
+  --map-none: oklch(0.56 0.006 264);
 }
 
 .dark {
@@ -106,6 +112,11 @@
   --chart-5: oklch(0.37 0.006 264);
   --chart-grid: oklch(0.235 0.006 264);
   --chart-text: oklch(0.705 0.006 264);
+
+  --map-flat: oklch(0.38 0.015 264);
+  --map-up: #15803d;
+  --map-down: #b91c1c;
+  --map-none: oklch(0.29 0.006 264);
 
   color-scheme: dark;
 }

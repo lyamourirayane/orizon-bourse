@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, CandlestickChart, Globe, LayoutDashboard, Newspaper, Trophy, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, Calculator, CandlestickChart, Globe, LayoutDashboard, LayoutPanelLeft, Newspaper, Trophy, Wallet, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -9,6 +9,7 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   { href: "/tableau-de-bord", label: "Tableau de bord", short: "Accueil", icon: LayoutDashboard },
   { href: "/bourse", label: "Bourse", short: "Bourse", icon: CandlestickChart },
+  { href: "/carte", label: "Carte du marché", short: "Carte", icon: LayoutPanelLeft },
   { href: "/portefeuille", label: "Portefeuille", short: "Portefeuille", icon: Wallet },
   { href: "/classement", label: "Classement et ligues", short: "Classement", icon: Trophy },
   { href: "/academie", label: "Académie", short: "Académie", icon: BookOpen },

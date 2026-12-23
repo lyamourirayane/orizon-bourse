@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { Sparkline } from "@/components/charts/sparkline";
 import { EmptyState, PageHeader } from "@/components/layout/page";
 import { QuotesNote } from "@/components/layout/session-line";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -61,7 +62,15 @@ export function MarketPage() {
 
   return (
     <>
-      <PageHeader title={t("Les sociétés cotées à Casablanca")} description={t("Comparez les {n} valeurs de la cote par cours, secteur, valorisation et dividende.", { n: COMPANIES.length })} />
+      <PageHeader
+        title={t("Les sociétés cotées à Casablanca")}
+        description={t("Comparez les {n} valeurs de la cote par cours, secteur, valorisation et dividende.", { n: COMPANIES.length })}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/carte">{t("Voir la carte")}</Link>
+          </Button>
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-2">
