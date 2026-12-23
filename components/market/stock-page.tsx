@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useSession } from "@/lib/client/use-now";
 import { EMPTY, formatCompactMAD, formatDate, formatMAD, formatMultiple, formatNumber, formatPercent } from "@/lib/format";
 import { comma, pick, t, tn } from "@/lib/i18n";
-import { FUNDAMENTALS_DATE, MODE_LABELS, SECTOR_LABELS, isFloat, tvSymbol, tvUrl, type Company } from "@/lib/market/companies";
+import { FUNDAMENTALS_DATE, MODE_LABELS, SECTOR_LABELS, isFloat, type Company } from "@/lib/market/companies";
 import { metricGroups, type Metric } from "@/lib/market/metrics";
 import { sinceListing, ytdOf } from "@/lib/market/quotes";
 import type { Side } from "@/lib/trading/engine";
@@ -22,7 +22,7 @@ import { useAuth } from "@/lib/stores/auth";
 import { useMarket } from "@/lib/stores/market";
 import { useWallets } from "@/lib/stores/wallet";
 import { Change, FavouriteButton } from "./bits";
-import { TradingViewWidget } from "./tradingview";
+import { StockChart } from "./stock-chart";
 
 const show = (m: Metric): string => (m.kind === "money" ? formatMAD(m.value) : m.kind === "compact" ? formatCompactMAD(m.value) : m.kind === "multiple" ? formatMultiple(m.value) : formatPercent(m.value));
 
@@ -84,19 +84,7 @@ export function StockPage({ company }: { company: Company }) {
         </p>
       ))}
 
-      <Section title={t("Évolution du cours")} note={t("Graphique fourni par TradingView, cours différés.")}>
-        <TradingViewWidget
-          name="advanced-chart"
-          className="h-[26rem] rounded-2xl border"
-          config={{ symbol: tvSymbol(company.code), interval: "D", range: "12M", timezone: "Africa/Casablanca", style: "2", autosize: true, hide_side_toolbar: true, allow_symbol_change: false, save_image: false, withdateranges: true }}
-          fallback={<OwnChart recent={newcomer} points={history[company.code]} loading={status === "loading"} />}
-        />
-        <p className="mt-3 text-sm">
-          <a href={tvUrl(company.code)} target="_blank" rel="noreferrer" className={TEXT_LINK}>
-            {t("Ouvrir le graphique complet sur TradingView")}
-          </a>
-        </p>
-      </Section>
+      <StockChart company={company} fallback={<OwnChart recent={newcomer} points={history[company.code]} loading={status === "loading"} />} />
 
       <Section title={t("L'activité de l'entreprise")}>
         <p className="max-w-3xl border-t pt-4 text-lg">{pick(company.about)}</p>
