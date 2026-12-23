@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+/* Dark mode piloté par la classe `.dark` sur <html> (posée avant le premier paint par le script inline du layout). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens Orizon Bourse, partagés avec Orizon.
+ * - Neutres d'une seule teinte : tous les gris portent la teinte de l'accent (oklch, hue 264, chroma 0.006)
+ *   pour que fonds, bordures, textes secondaires et graphes appartiennent à la même famille.
+ * - UNE couleur d'accent (bleu profond) réservée aux données et aux états actifs.
+ *   Les actions principales sont en noir (pilules), vert/rouge/orange réservés aux gains, dépassements, alertes.
+ * - Typo : Inter (texte et titres, coupe « Display » automatique ≥ 32 px via l'axe opsz)
+ *   + Fragment Mono pour les libellés techniques et l'effet machine à écrire. Texte courant 16–18 px.
+ * - Grille de 8 px : espacements en multiples de 8 (4 px toléré à l'intérieur des composants compacts).
+ * Contrastes vérifiés AA (≥ 4.5:1) pour le texte sur fond dans les deux thèmes.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: #ffffff;
+  --foreground: oklch(0.195 0.006 264);
+  --card: #ffffff;
+  --card-foreground: oklch(0.195 0.006 264);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.195 0.006 264);
+  --muted: oklch(0.961 0.006 264);
+  --muted-foreground: oklch(0.469 0.006 264); /* 6.6:1 sur blanc */
+  --subtle: oklch(0.977 0.006 264); /* fonds de sections / cartes éditoriales */
+  --border: oklch(0.931 0.006 264);
+  --input: oklch(0.877 0.006 264);
+  --ring: #1e3a8a;
+
+  /* Accent unique */
+  --brand: #1e3a8a; /* blue-900 */
+  --brand-foreground: #ffffff;
+  --brand-soft: #eef2fb; /* fond très léger pour états actifs / heatmap base */
+
+  /* Hover neutre (sémantique shadcn "accent") */
+  --hover: oklch(0.961 0.006 264);
+  --hover-foreground: oklch(0.195 0.006 264);
+
+  /* Actions principales : pilules noires (inversées en thème sombre) */
+  --action: oklch(0.195 0.006 264);
+  --action-foreground: #ffffff;
+
+  /* Ombres (Mobbin) : réservées aux éléments flottants et aux aperçus produit */
+  --shadow-float: 0 8px 24px oklch(0.25 0.04 264 / 0.14);
+  --shadow-showcase: 0 12px 80px oklch(0.25 0.04 264 / 0.12);
+
+  /* Sémantiques financières */
+  --positive: #15803d; /* green-700 */
+  --negative: #b91c1c; /* red-700 */
+  --warning: #c2410c; /* orange-700 */
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+
+  /* Graphes : neutre + accent + déclinaisons, et couleurs de texte/grille lisibles dans les 2 thèmes */
+  --chart-neutral: oklch(0.705 0.006 264); /* zinc-400 */
+  --chart-1: #1e3a8a;
+  --chart-2: #3b82f6;
+  --chart-3: #93c5fd;
+  --chart-4: oklch(0.552 0.006 264);
+  --chart-5: oklch(0.871 0.006 264);
+  --chart-grid: oklch(0.955 0.006 264);
+  --chart-text: oklch(0.469 0.006 264);
+}
+
+.dark {
+  --background: oklch(0.145 0.006 264);
+  --foreground: oklch(0.97 0.006 264);
+  --card: oklch(0.178 0.006 264);
+  --card-foreground: oklch(0.97 0.006 264);
+  --popover: oklch(0.218 0.006 264);
+  --popover-foreground: oklch(0.97 0.006 264);
+  --muted: oklch(0.253 0.006 264);
+  --muted-foreground: oklch(0.716 0.006 264); /* 8:1 sur #0a0a0a */
+  --subtle: oklch(0.185 0.006 264);
+  --border: oklch(0.269 0.006 264);
+  --input: oklch(0.354 0.006 264);
+  --ring: #7c9cf5;
+
+  --brand: #7c9cf5; /* bleu éclairci pour garder le contraste AA sur fond sombre */
+  --brand-foreground: #09090b;
+  --brand-soft: #151c33;
+
+  --hover: oklch(0.269 0.006 264);
+  --hover-foreground: oklch(0.97 0.006 264);
+
+  --action: oklch(0.97 0.006 264);
+  --action-foreground: oklch(0.145 0.006 264);
+
+  --shadow-float: 0 8px 24px oklch(0.08 0.02 264 / 0.6);
+  --shadow-showcase: 0 12px 80px oklch(0.08 0.02 264 / 0.6);
+
+  --positive: #4ade80;
+  --negative: #f87171;
+  --warning: #fb923c;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --chart-neutral: oklch(0.442 0.006 264);
+  --chart-1: #7c9cf5;
+  --chart-2: #3b82f6;
+  --chart-3: #1e3a8a;
+  --chart-4: oklch(0.705 0.006 264);
+  --chart-5: oklch(0.37 0.006 264);
+  --chart-grid: oklch(0.235 0.006 264);
+  --chart-text: oklch(0.705 0.006 264);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
+
+  /* Rayons : 8 / 12 / 16 / 24 px, et pilules (rounded-full) pour boutons et sélecteurs */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: var(--radius);
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  /* Échelle typographique — interlignages sur la grille de 4/8 px.
+     xs/sm : libellés, légendes, métadonnées. base/lg : texte courant (16–18 px). Au-delà : titres. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 3rem;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 4rem;
+  --text-6xl: 5rem;
+  --text-6xl--line-height: 5rem;
+
+  --shadow-float: var(--shadow-float);
+  --shadow-showcase: var(--shadow-showcase);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  /* alias shadcn */
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--brand-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--hover-foreground);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-chart-neutral: var(--chart-neutral);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-text: var(--chart-text);
+
+  --animate-fade-in: fade-in 150ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Arabe : police dédiée, et jamais d'approche resserrée (elle casse les ligatures). */
+html[lang="ar"] {
+  --font-inter: var(--font-arabic);
+}
+html[lang="ar"] .font-display,
+html[lang="ar"] .tracking-tight {
+  letter-spacing: normal;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  body {
+    @apply bg-background text-base text-foreground font-sans antialiased;
+    font-optical-sizing: auto;
+    /* Chiffres alignés partout, sauf dans le texte courant : Inter y élargirait aussi les traits d'union. */
+    font-variant-numeric: tabular-nums;
+    hanging-punctuation: first allow-end last;
+  }
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  dt,
+  label,
+  input {
+    font-variant-numeric: normal;
+  }
+  /* Code et valeurs techniques : zéro barré pour ne jamais le confondre avec un O. */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono {
+    font-variant-numeric: slashed-zero tabular-nums;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Titres : coupe Display d'Inter, graisse ~650 et approche resserrée (Mobbin : 652 / −0,6 px à 80 px). */
+@utility font-display {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Libellés de données (KPI, légendes) : 14 px, graisse 500, casse normale. Jamais de petit texte fin. */
+@utility caption {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+}
+
+/* Ombre teintée par la couleur de la surface (boutons pleins) : jamais un gris neutre sur une couleur. */
+@utility shadow-tint {
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--tint, var(--action)) 35%, transparent),
+    0 4px 12px -4px color-mix(in oklab, var(--tint, var(--action)) 30%, transparent);
+}
+
+/* Guillemet ouvrant suspendu dans la marge : le texte reste aligné sur le bord, la ponctuation dépasse. */
+@utility hang-quote {
+  text-indent: -0.45em;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(var(--sheet-from, 100%));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Langue enregistrée ≠ français : contenu masqué le temps de la bascule (cf. localeInitScript, max 1,5 s). */
+html[data-locale-pending] body {
+  opacity: 0;
+}
+
+/* En thème sombre, les surfaces pleines sont claires : une ombre teintée deviendrait un halo. */
+.dark .shadow-tint {
+  box-shadow: none;
+}
