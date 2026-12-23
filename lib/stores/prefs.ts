@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Scores } from "@/lib/academy/progress";
+import { currentCodes } from "@/lib/market/mergers";
 import { getSupabase } from "@/lib/supabase/client";
 
 /** Favoris et scores de quiz : sur l'appareil, et recopiés dans `user_state` pour un compte connecté. */
@@ -15,7 +16,7 @@ interface PrefsState {
 const EMPTY: PrefsState = { favourites: [], scores: {}, owner: null };
 
 export const usePrefs = create<PrefsState>()(
-  persist(() => EMPTY, { name: "orizon-bourse-prefs", storage: createJSONStorage(() => localStorage), skipHydration: true }),
+  persist(() => EMPTY, { name: "orizon-bourse-prefs", storage: createJSONStorage(() => localStorage), skipHydration: true, merge: (saved, initial) => { const s = { ...initial, ...(saved as Partial<PrefsState>) }; return { ...s, favourites: currentCodes(s.favourites) }; } }),
 );
 
 async function push(): Promise<void> {
@@ -55,7 +56,7 @@ export async function syncPrefs(userId: string | null): Promise<void> {
   usePrefs.setState({
     owner: userId,
     // Un favori retiré sur un autre appareil ne doit pas revenir : on ne fusionne que les données anonymes.
-    favourites: data ? (anonymous ? [...new Set([...data.favourites, ...mine.favourites])] : data.favourites) : mine.favourites,
+    favourites: currentCodes(data ? (anonymous ? [...data.favourites, ...mine.favourites] : data.favourites) : mine.favourites),
     scores: mergeScores((data?.scores ?? {}) as Scores, mine.scores),
   });
   await push();

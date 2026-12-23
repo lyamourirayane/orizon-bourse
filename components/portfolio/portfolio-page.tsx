@@ -26,7 +26,8 @@ import { PortfolioGate } from "./account-gate";
 import { OrderForm } from "./order-form";
 
 const tone = (v: number): KpiTone => (Math.abs(v) < 0.005 ? "neutral" : v > 0 ? "positive" : "negative");
-const units = (n: number) => formatNumber(n, { decimals: 0 });
+/** Une quantité est entière, sauf la fraction d'action vendue lors d'une fusion. */
+const units = (n: number) => formatNumber(n, { decimals: Number.isInteger(n) ? 0 : 2 });
 
 export function PortfolioPage() {
   const router = useRouter();

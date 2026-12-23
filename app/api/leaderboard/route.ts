@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getMarket } from "@/lib/server/quotes";
 import { ApiError, handle, must, optionalUser, publicJson } from "@/lib/server/supabase";
 import { rankWallets } from "@/lib/trading/leaderboard";
+import { applyMergers } from "@/lib/trading/mergers";
 import type { WalletState } from "@/lib/trading/engine";
 
 const LIMIT = 100;
@@ -17,7 +18,7 @@ export const GET = handle(async (req) => {
   const profiles = must(await admin.from("profiles").select("id, display_name").limit(20_000));
   const names = new Map(profiles.map((p) => [p.id as string, p.display_name as string]));
   const ranked = rankWallets(
-    rows.map((r) => ({ userId: r.user_id, name: names.get(r.user_id) ?? "—", startCapital: Number(r.start_capital), state: r.state })),
+    rows.map((r) => ({ userId: r.user_id, name: names.get(r.user_id) ?? "—", startCapital: Number(r.start_capital), state: applyMergers(r.state, new Date()) })),
     (code) => market.quotes[code]?.price ?? null,
     userId,
   );

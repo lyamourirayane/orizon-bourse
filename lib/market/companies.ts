@@ -6,6 +6,7 @@
  * avec les cours en direct : `tests/companies.test.ts` vérifie qu'aucune valeur n'est incomplète sans raison connue.
  */
 import raw from "@/data/companies.json";
+import { MERGERS } from "./mergers";
 
 export const SECTOR_LABELS = {
   agro: "Agroalimentaire",
@@ -72,7 +73,7 @@ export const COMPANIES = raw as Company[];
 const BY_CODE = new Map(COMPANIES.map((c) => [c.code, c]));
 
 export const companyOf = (code: string): Company | undefined => BY_CODE.get(code.toUpperCase());
-export const companyName = (code: string): string => BY_CODE.get(code)?.name ?? code;
+export const companyName = (code: string): string => BY_CODE.get(code)?.name ?? MERGERS[code]?.name ?? code;
 
 export const MASI = "MASI";
 export const MASI20 = "MASI20";

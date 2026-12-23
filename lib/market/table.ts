@@ -1,5 +1,6 @@
 /** Filtre et tri de la cote : fonctions pures, partagées par la page et les tests. */
 import type { Company, QuotationMode, Sector } from "./companies";
+import { MERGERS } from "./mergers";
 import { marketCap, per26, yield26 } from "./metrics";
 import { ytdOf, type Quotes } from "./quotes";
 
@@ -44,11 +45,14 @@ export interface Filters {
 }
 const fold = (s: string): string => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** Anciens noms et codes d'une société issue d'une fusion : on la retrouve sous les deux. */
+const formerly = (code: string): string => Object.entries(MERGERS).flatMap(([from, m]) => (m.to === code ? [from, m.name] : [])).join(" ");
+
 export function filterRows(rows: StockRow[], f: Filters): StockRow[] {
   const q = fold(f.query.trim());
   return rows.filter(
     ({ company: c }) =>
-      (!q || fold(c.name).includes(q) || c.code.toLowerCase().includes(q)) &&
+      (!q || fold(c.name).includes(q) || c.code.toLowerCase().includes(q) || fold(formerly(c.code)).includes(q)) &&
       (f.sector === "all" || c.sector === f.sector) &&
       (f.mode === "all" || c.mode === f.mode) &&
       (!f.favourites || f.favourites.includes(c.code)),

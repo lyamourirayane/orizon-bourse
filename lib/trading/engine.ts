@@ -64,6 +64,7 @@ export interface WalletState {
 
 export type TradeError =
   | "unknown-stock"
+  | "merged"
   | "bad-quantity"
   | "bad-limit"
   | "no-price"

@@ -1,4 +1,5 @@
 import "server-only";
+import { currentKeywords } from "@/lib/market/mergers";
 import { extractKeywords } from "@/lib/news/keywords";
 import { PAGES, SOURCES, mergeItems, type NewsItem, type RawItem, type SourceId } from "@/lib/news/sources";
 import { getAdmin } from "./supabase";
@@ -53,7 +54,7 @@ async function stored(live: NewsItem[]): Promise<{ items: Stored[]; insights: Ma
   ]);
   if (rows.error || !rows.data?.length) return fallback;
   return {
-    items: rows.data.map((r) => ({ id: r.id, source: r.source, url: r.url, title: r.title, excerpt: r.excerpt, publishedAt: r.published_at, keywords: r.keywords, translations: r.translations ?? {} })),
+    items: rows.data.map((r) => ({ id: r.id, source: r.source, url: r.url, title: r.title, excerpt: r.excerpt, publishedAt: r.published_at, keywords: currentKeywords(r.keywords), translations: r.translations ?? {} })),
     insights: new Map((notes.data ?? []).map((n) => [n.item_id, { body: n.body, lang: n.lang, updatedAt: n.updated_at }])),
   };
 }

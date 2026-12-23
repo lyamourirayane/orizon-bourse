@@ -22,6 +22,7 @@ export function MethodPage() {
       title: t("Les chiffres des sociétés"),
       items: [
         t("Les bénéfices, dividendes, fonds propres et actionnaires proviennent d'un classeur arrêté au {date}. Les années 2026 et 2027 sont des estimations.", { date: formatDate(FUNDAMENTALS_DATE) }),
+        t("Pour les sociétés introduites depuis, le site donne la capitalisation, le prix d'introduction et, s'ils sont connus, les actionnaires."),
         t("Les ratios de valorisation sont recalculés au cours affiché. Un ratio impossible à calculer n'est pas montré."),
       ],
     },
@@ -32,6 +33,7 @@ export function MethodPage() {
         t("Pendant le Ramadan, la Bourse annonce des horaires réduits : le simulateur garde ses horaires habituels."),
         t("Une plus-value est taxée à {rate} au moment de la vente. Une moins-value ne réduit pas l'impôt des ventes suivantes, ce qui est plus sévère que la règle fiscale.", { rate: formatPercent(CAPITAL_GAINS_RATE, { decimals: 0 }) }),
         t("Les frais de courtage, les dividendes et la liquidité des titres ne sont pas pris en compte."),
+        t("Lors d'une fusion, les actions détenues sont échangées à la parité officielle, à coût total inchangé. La fraction d'action restante est vendue au cours d'admission du nouveau titre."),
         t("Le cours et l'heure d'un ordre sont relus par le serveur : ils ne peuvent pas être modifiés depuis le navigateur."),
         t("Les jours fériés sont connus jusqu'en {year}. Les fêtes religieuses de 2027 sont des dates provisoires.", { year: CALENDAR_LAST_YEAR }),
       ],

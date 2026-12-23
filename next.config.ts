@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     root: __dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  async redirects() {
+    // Label'Vie a été absorbée par LabelVie Groupe (voir lib/market/mergers.ts).
+    return [{ source: "/bourse/:code(lbv)", destination: "/bourse/LBG", permanent: true }];
+  },
   async headers() {
     return [
       {

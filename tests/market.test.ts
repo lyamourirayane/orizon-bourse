@@ -13,7 +13,7 @@ describe("données de la cote", () => {
     expect(new Set(COMPANIES.map((c) => c.code)).size).toBe(82);
     expect(COMPANIES.filter((c) => !(c.sector in SECTOR_LABELS) || !c.about.fr || !c.about.en || !c.about.ar)).toEqual([]);
     expect(COMPANIES.filter((c) => !c.mode).map((c) => c.code)).toEqual(["S2M"]);
-    expect(COMPANIES.filter((c) => !c.close2025).map((c) => c.code).sort()).toEqual(["DIA", "DLM", "LPH", "NRJ", "S2M"]);
+    expect(COMPANIES.filter((c) => !c.close2025).map((c) => c.code).sort()).toEqual(["DIA", "DLM", "LBG", "LPH", "NRJ", "S2M"]);
     expect(COMPANIES.filter((c) => !c.shareholders).map((c) => c.code)).toEqual(["CRS", "LPH", "NRJ"]);
   });
   it("chaque répartition du capital totalise 100 %", () => {
@@ -63,6 +63,7 @@ describe("sociétés introduites dans l'année", () => {
   });
   it("capitalisation au cours du moment", () => {
     expect(marketCap(companyOf("NRJ")!.metrics, 143)).toBe(1_876_875_000);
+    expect(marketCap(companyOf("LBG")!.metrics, 5019)).toBe(11_167_932_489);
     expect(marketCap(companyOf("LPH")!.metrics, 341)).toBe(5_904_662_225);
   });
 });
@@ -84,6 +85,7 @@ describe("ratios et tableau", () => {
     const find = (query: string) => filterRows(rows, { query, sector: "all", mode: "all", favourites: null }).map((r) => r.company.code);
     expect(find("atw")).toContain("ATW");
     expect(find("attijari")).toContain("ATW");
+    for (const q of ["lbg", "LBV", "label'vie", "labelvie"]) expect(find(q)).toEqual(["LBG"]);
     expect(find("introuvable")).toEqual([]);
   });
 });

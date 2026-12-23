@@ -41,6 +41,7 @@ export const ERROR_TEXTS: Record<string, string> = {
   "no-user": "Ce compte n'existe plus.",
   "no-reset": "Le portefeuille d'une ligue ne peut pas être remis à zéro.",
   "unknown-stock": "Choisissez une société cotée.",
+  merged: "Cette société a fusionné et son titre n'est plus coté.",
   "bad-quantity": "Indiquez un nombre entier d'actions, à partir de 1.",
   "bad-limit": "Indiquez un cours limite supérieur à zéro.",
   "no-price": "Aucun cours n'est disponible pour cette valeur. Réessayez plus tard, ou passez un ordre à cours limité.",

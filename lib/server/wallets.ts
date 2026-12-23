@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { MASI } from "@/lib/market/companies";
 import { sessionAt } from "@/lib/market/session";
 import { START_CAPITAL, emptyWallet, settle, withSnapshot, type Context, type WalletState } from "@/lib/trading/engine";
+import { applyMergers } from "@/lib/trading/mergers";
 import type { Market } from "./quotes";
 import { ApiError, must } from "./supabase";
 
@@ -65,7 +66,8 @@ export async function updateWallet<T>(admin: SupabaseClient, id: string, userId:
     const row = (await query.maybeSingle()).data as unknown as WalletRow | null;
     if (!row) throw new ApiError(404, "no-wallet");
     row.start_capital = Number(row.start_capital);
-    const { state, result } = change(row);
+    // Une fusion est enregistrée au premier passage, avant tout autre changement.
+    const { state, result } = change({ ...row, state: applyMergers(row.state, new Date()) });
     if (state === row.state) return { row, result };
     const saved = must(
       await admin
