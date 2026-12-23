@@ -180,6 +180,7 @@ const NAME_STOPWORDS: ReadonlySet<string> = new Set([
   "assurances",
   "energie",
   "energies",
+  "energy",
 ]);
 
 type Company = {
@@ -233,7 +234,8 @@ function buildCompanies(): Company[] {
 
     const tickerRe =
       /^[A-Z0-9]{2,5}$/.test(ticker) && !TICKER_DENYLIST.has(ticker)
-        ? new RegExp(`(?<![\\p{L}\\p{N}])${ticker}(?![\\p{L}\\p{N}])`, "u")
+        ? // « JET ENERGY » en capitales n'est pas Jet Contractors.
+          new RegExp(`(?<![\\p{L}\\p{N}])${ticker}(?![\\p{L}\\p{N}]${ticker === "JET" ? "|\\s+ENERGY" : ""})`, "u")
         : null;
 
     return {

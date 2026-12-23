@@ -16,7 +16,7 @@ import { EMPTY, formatCompactMAD, formatDate, formatMAD, formatMultiple, formatN
 import { comma, pick, t, tn } from "@/lib/i18n";
 import { FUNDAMENTALS_DATE, MODE_LABELS, SECTOR_LABELS, isFloat, tvSymbol, tvUrl, type Company } from "@/lib/market/companies";
 import { metricGroups, type Metric } from "@/lib/market/metrics";
-import { ytdOf } from "@/lib/market/quotes";
+import { sinceListing, ytdOf } from "@/lib/market/quotes";
 import type { Side } from "@/lib/trading/engine";
 import { useAuth } from "@/lib/stores/auth";
 import { useMarket } from "@/lib/stores/market";
@@ -32,7 +32,8 @@ export function StockPage({ company }: { company: Company }) {
   const wallets = useWallets((s) => s.wallets);
   const quote = quotes[company.code];
   const price = quote?.price ?? null;
-  const ytd = ytdOf(company.code, quote, Number((session?.date ?? "2026").slice(0, 4)));
+  const year = Number((session?.date ?? "2026").slice(0, 4));
+  const newcomer = company.listed?.date.startsWith(String(year)) ?? false;
   const groups = metricGroups(company.metrics, price);
   const held = wallets.filter((w) => w.state.holdings[company.code]);
 
@@ -61,10 +62,19 @@ export function StockPage({ company }: { company: Company }) {
       <dl className="mt-8 grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-6 lg:grid-cols-4">
         <Stat label={t("Cours")} value={price === null ? EMPTY : formatMAD(price)} />
         <Stat label={t("Variation du jour")} value={<Change value={quote?.change} />} />
-        <Stat label={t("Depuis janvier")} value={<Change value={ytd} />} />
+        {newcomer ? (
+          <Stat label={t("Depuis l'introduction")} value={<Change value={sinceListing(company.code, quote, year)} />} />
+        ) : (
+          <Stat label={t("Depuis janvier")} value={<Change value={ytdOf(company.code, quote, year)} />} />
+        )}
         <Stat label={t("Capitalisation")} value={price && company.metrics.shares ? formatCompactMAD(price * company.metrics.shares) : EMPTY} />
       </dl>
       <QuotesNote className="mt-4" />
+      {newcomer && company.listed ? (
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("Introduite en bourse le {date} à {price} par action.", { date: formatDate(company.listed.date), price: formatMAD(company.listed.price) })}
+        </p>
+      ) : null}
       {held.map((w) => (
         <p key={w.id} className="mt-2 text-base">
           {t("Vous détenez {n} actions au coût moyen de {avg}.", { n: formatNumber(w.state.holdings[company.code].qty, { decimals: 0 }), avg: formatMAD(w.state.holdings[company.code].avg) })}{" "}
@@ -79,7 +89,7 @@ export function StockPage({ company }: { company: Company }) {
           name="advanced-chart"
           className="h-[26rem] rounded-2xl border"
           config={{ symbol: tvSymbol(company.code), interval: "D", range: "12M", timezone: "Africa/Casablanca", style: "2", autosize: true, hide_side_toolbar: true, allow_symbol_change: false, save_image: false, withdateranges: true }}
-          fallback={<OwnChart points={history[company.code]} loading={status === "loading"} />}
+          fallback={<OwnChart recent={newcomer} points={history[company.code]} loading={status === "loading"} />}
         />
         <p className="mt-3 text-sm">
           <a href={tvUrl(company.code)} target="_blank" rel="noreferrer" className={TEXT_LINK}>
@@ -92,7 +102,7 @@ export function StockPage({ company }: { company: Company }) {
         <p className="max-w-3xl border-t pt-4 text-lg">{pick(company.about)}</p>
       </Section>
 
-      <Section title={t("Les chiffres de la valeur")} note={t("Données par action et estimations au {date}. Seuls les indicateurs publiés sont affichés.", { date: formatDate(FUNDAMENTALS_DATE) })}>
+      <Section title={t("Les chiffres de la valeur")} note={company.listed ? t("Capitalisation calculée au cours affiché. Les autres indicateurs ne sont pas encore renseignés.") : t("Données par action et estimations au {date}. Seuls les indicateurs publiés sont affichés.", { date: formatDate(FUNDAMENTALS_DATE) })}>
         {groups.length === 0 ? (
           <EmptyState>{t("Aucun indicateur n'est publié pour cette société.")}</EmptyState>
         ) : (
@@ -144,11 +154,13 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function OwnChart({ points, loading }: { points: { date: string; close: number }[] | undefined; loading: boolean }) {
+function OwnChart({ points, loading, recent }: { recent: boolean; points: { date: string; close: number }[] | undefined; loading: boolean }) {
   if (!points || points.length < 3) return <EmptyState>{loading ? t("Chargement des cours.") : t("L'historique de cette valeur n'est pas disponible pour le moment.")}</EmptyState>;
   return (
     <>
-      <p className="mb-4 text-sm text-muted-foreground">{t("Le graphique TradingView n'a pas pu se charger. Voici les {n} cours connus sur un an.", { n: points.length })}</p>
+      <p className="mb-4 text-sm text-muted-foreground">{recent
+          ? t("Le graphique TradingView n'a pas pu se charger. Voici les {n} cours connus depuis l'introduction.", { n: points.length })
+          : t("Le graphique TradingView n'a pas pu se charger. Voici les {n} cours connus sur un an.", { n: points.length })}</p>
       <LinesChart
         dots
         data={points.map((p) => ({ x: Date.parse(p.date), close: p.close }))}
@@ -156,7 +168,7 @@ function OwnChart({ points, loading }: { points: { date: string; close: number }
         formatX={(x) => formatDate(new Date(x))}
         formatY={(v) => formatNumber(v, { decimals: 0 })}
         formatValue={(v) => formatMAD(v)}
-        summary={t("Le cours est passé de {from} à {to} en un an.", { from: formatMAD(points[0].close), to: formatMAD(points[points.length - 1].close) })}
+        summary={((v) => (recent ? t("Le cours est passé de {from} à {to} depuis l'introduction.", v) : t("Le cours est passé de {from} à {to} en un an.", v)))({ from: formatMAD(points[0].close), to: formatMAD(points[points.length - 1].close) })}
       />
     </>
   );

@@ -61,4 +61,11 @@ describe("actualités", () => {
     expect(k.every((x) => parseKeywordId(x))).toBe(true);
     expect(parseKeywordId("c:ZZZZ")).toBeNull();
   });
+  it("Jet Energy et Jet Contractors ne se confondent pas", () => {
+    const codes = (title: string) => extractKeywords(title, "").filter((k) => k.startsWith("c:"));
+    expect(codes("Jet Energy signe un contrat")).toEqual(["c:NRJ"]);
+    expect(codes("JET ENERGY SIGNE UN CONTRAT")).toEqual(["c:NRJ"]);
+    expect(codes("Jet Contractors signe un contrat")).toEqual(["c:JET"]);
+    expect(codes("Laprophan publie ses comptes")).toEqual(["c:LPH"]);
+  });
 });

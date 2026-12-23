@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { COMPANIES, INDEX_CLOSE_2025, SECTOR_LABELS, companyOf, isFloat } from "@/lib/market/companies";
-import { metricGroups, per26 } from "@/lib/market/metrics";
-import { normalizeCode, parseHistory, parseQuotes, ytdOf } from "@/lib/market/quotes";
+import { marketCap, metricGroups, per26 } from "@/lib/market/metrics";
+import { normalizeCode, parseHistory, parseQuotes, sinceListing, ytdOf } from "@/lib/market/quotes";
 import { sessionAt } from "@/lib/market/session";
 import { filterRows, movers, sortRows, stockRow } from "@/lib/market/table";
 import { fromLocalField, toLocalField } from "@/lib/leagues-time";
 import { parseWorldBank } from "@/lib/macro";
 
 describe("données de la cote", () => {
-  it("80 valeurs complètes, hors manques connus", () => {
-    expect(COMPANIES).toHaveLength(80);
-    expect(new Set(COMPANIES.map((c) => c.code)).size).toBe(80);
+  it("82 valeurs complètes, hors manques connus", () => {
+    expect(COMPANIES).toHaveLength(82);
+    expect(new Set(COMPANIES.map((c) => c.code)).size).toBe(82);
     expect(COMPANIES.filter((c) => !(c.sector in SECTOR_LABELS) || !c.about.fr || !c.about.en || !c.about.ar)).toEqual([]);
     expect(COMPANIES.filter((c) => !c.mode).map((c) => c.code)).toEqual(["S2M"]);
-    expect(COMPANIES.filter((c) => !c.close2025).map((c) => c.code).sort()).toEqual(["DIA", "DLM", "S2M"]);
-    expect(COMPANIES.filter((c) => !c.shareholders).map((c) => c.code)).toEqual(["CRS"]);
+    expect(COMPANIES.filter((c) => !c.close2025).map((c) => c.code).sort()).toEqual(["DIA", "DLM", "LPH", "NRJ", "S2M"]);
+    expect(COMPANIES.filter((c) => !c.shareholders).map((c) => c.code)).toEqual(["CRS", "LPH", "NRJ"]);
   });
   it("chaque répartition du capital totalise 100 %", () => {
     expect(COMPANIES.filter((c) => c.shareholders && Math.abs(c.shareholders.reduce((s, h) => s + h.pct, 0) - 100) > 0.5).map((c) => c.code)).toEqual([]);
@@ -42,6 +42,28 @@ describe("cours", () => {
     expect(ytdOf("MASI", q, 2026)).toBeCloseTo(10);
     expect(ytdOf("MASI", q, 2027)).toBe(3);
     expect(ytdOf("DLM", q, 2026)).toBe(3);
+  });
+});
+
+describe("sociétés introduites dans l'année", () => {
+  const q = { price: 200, change: 1, ytd: 45 };
+  it("aucun cours avant l'introduction", () => {
+    const now = new Date("2026-12-22T10:00:00Z");
+    const h = parseHistory([row(["NRJ", "", 200, 1, 40, 40, 40, 40, 10, 5]), row(["LPH", "", 320, 1, -5, -5, -5, -5, -5, 2])], now);
+    expect(h.NRJ.map((p) => p.date)).toEqual(["2026-11-16", "2026-11-22", "2026-12-15", "2026-12-22"]);
+    expect(h.NRJ[0].close).toBe(143);
+    expect(h.LPH.map((p) => p.date)).toEqual(["2026-11-25", "2026-12-15", "2026-12-22"]);
+  });
+  it("performance depuis l'introduction, puis depuis janvier l'année suivante", () => {
+    expect(ytdOf("NRJ", q, 2026)).toBeNull();
+    expect(sinceListing("NRJ", q, 2026)).toBeCloseTo(39.86, 2);
+    expect(ytdOf("NRJ", q, 2027)).toBe(45);
+    expect(sinceListing("NRJ", q, 2027)).toBeNull();
+    expect(sinceListing("ATW", q, 2026)).toBeNull();
+  });
+  it("capitalisation au cours du moment", () => {
+    expect(marketCap(companyOf("NRJ")!.metrics, 143)).toBe(1_876_875_000);
+    expect(marketCap(companyOf("LPH")!.metrics, 341)).toBe(5_904_662_225);
   });
 });
 

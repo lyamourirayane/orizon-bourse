@@ -70,9 +70,23 @@ export function parseHistory(rows: ScanRow[], now: Date): History {
       points.set(date, Math.round((close / (1 + perf / 100)) * 100) / 100);
     }
     points.set(iso(0), close);
+    // La source prolonge ses performances avant l'introduction : on repart du prix d'introduction, connu.
+    const listed = companyOf(code)?.listed;
+    if (listed) {
+      for (const date of [...points.keys()]) if (date <= listed.date) points.delete(date);
+      if (listed.date > iso(365) && listed.date < iso(0)) points.set(listed.date, listed.price);
+    }
     if (points.size >= 2) out[code] = [...points].map(([date, c]) => ({ date, close: c })).sort((a, b) => a.date.localeCompare(b.date));
   }
   return out;
+}
+
+const listedIn = (code: string, year: number): boolean => companyOf(code)?.listed?.date.startsWith(String(year)) ?? false;
+
+/** Performance depuis le prix d'introduction, en pourcentage, l'année de l'introduction seulement. */
+export function sinceListing(code: string, quote: Quote | undefined, year: number): number | null {
+  const listed = companyOf(code)?.listed;
+  return listed && listedIn(code, year) && quote && quote.price > 0 ? (quote.price / listed.price - 1) * 100 : null;
 }
 
 /**
@@ -80,9 +94,11 @@ export function parseHistory(rows: ScanRow[], now: Date): History {
  *
  * En 2026, elle se mesure depuis la clôture du 31/12/2025 du classeur. Dès 2027 cette référence est périmée : on
  * passe à la performance publiée par la source, plutôt que d'afficher deux années sous le nom d'une seule.
+ * Une société introduite dans l'année n'a pas de performance depuis janvier.
  */
 export function ytdOf(code: string, quote: Quote | undefined, year: number): number | null {
   if (!quote || quote.price <= 0) return null;
+  if (listedIn(code, year)) return null;
   const ref = INDEX_CLOSE_2025[code] ?? companyOf(code)?.close2025 ?? null;
   if (year === 2026 && ref && ref > 0) return ((quote.price - ref) / ref) * 100;
   return quote.ytd;

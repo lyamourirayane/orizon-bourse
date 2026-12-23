@@ -1,5 +1,5 @@
 /**
- * La cote : 80 sociétés, une ligne chacune dans `data/companies.json`.
+ * La cote : une société par ligne dans `data/companies.json`.
  *
  * Tout ce qui décrit une valeur sans dépendre du cours vit dans ce fichier unique (nom, secteur, mode de
  * cotation, clôture de référence, fondamentaux, actionnaires). Le code de cotation est la seule clé de jointure
@@ -60,6 +60,8 @@ export interface Company {
   mode: QuotationMode | null;
   /** Clôture du 31/12/2025 : sert au calcul de la performance annuelle, n'est jamais affichée comme un cours. */
   close2025: number | null;
+  /** Introduction récente : date de première cotation et prix d'introduction. Aucun cours n'existe avant. */
+  listed?: { date: string; price: number };
   about: { fr: string; en: string; ar: string };
   metrics: Fundamentals;
   shareholders: Shareholder[] | null;
