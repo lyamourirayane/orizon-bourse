@@ -14,6 +14,7 @@ import { COMPANIES, MASI, MASI20 } from "@/lib/market/companies";
 import { ytdOf } from "@/lib/market/quotes";
 import { movers, stockRow, type StockRow } from "@/lib/market/table";
 import { valuate } from "@/lib/trading/engine";
+import { useAuth } from "@/lib/stores/auth";
 import { useMarket } from "@/lib/stores/market";
 import { usePrefs } from "@/lib/stores/prefs";
 import { useWallets } from "@/lib/stores/wallet";
@@ -32,6 +33,8 @@ export function DashboardPage({ lessons }: { lessons: Record<Locale, LessonSumma
   const next = nextLesson(list, scores);
   const v = wallet ? valuate(wallet.state, (c) => quotes[c]?.price ?? null) : null;
   const perf = v && wallet ? v.value / wallet.startCapital - 1 : null;
+  const visitor = useAuth((s) => s.status === "signed-out" || s.status === "disabled");
+  const idle = wallet && wallet.state.trades.length + wallet.state.orders.length === 0;
   const index = (code: string) => (
     <Kpi
       label={code === MASI ? "MASI" : "MASI 20"}
@@ -51,7 +54,23 @@ export function DashboardPage({ lessons }: { lessons: Record<Locale, LessonSumma
         <Kpi
           label="Portefeuille virtuel"
           value={v ? formatMAD(v.value, { decimals: 0 }) : EMPTY}
-          hint={perf === null ? " " : <><Change value={perf * 100} /> {t("depuis le départ")}</>}
+          hint={
+            visitor ? (
+              <Link href="/portefeuille" className={TEXT_LINK}>
+                {t("Ouvrir un portefeuille")}
+              </Link>
+            ) : perf === null ? (
+              " "
+            ) : idle ? (
+              <Link href="/portefeuille" className={TEXT_LINK}>
+                {t("Passer un premier ordre")}
+              </Link>
+            ) : (
+              <>
+                <Change value={perf * 100} /> {t("depuis le départ")}
+              </>
+            )
+          }
         />
         {index(MASI)}
         {index(MASI20)}

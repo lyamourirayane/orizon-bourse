@@ -97,7 +97,7 @@ function GrowthChart({ data }: { data: GrowthPoint[] }) {
           { label: t("Pouvoir d'achat"), color: "var(--foreground)", line: true, dashed: true },
         ]}
       />
-      <div dir="ltr" className="h-80" role="img" aria-label={t("Capital de {nominal} à la fin, soit {real} en pouvoir d'achat d'aujourd'hui.", { nominal: formatMAD(last.nominal, { decimals: 0 }), real: formatMAD(last.real, { decimals: 0 }) })}>
+      <div dir="ltr" className="h-80 overflow-x-clip" role="img" aria-label={t("Capital de {nominal} à la fin, soit {real} en pouvoir d'achat d'aujourd'hui.", { nominal: formatMAD(last.nominal, { decimals: 0 }), real: formatMAD(last.real, { decimals: 0 }) })}>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height: 320 }}>
           <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
             <CartesianGrid {...GRID} />

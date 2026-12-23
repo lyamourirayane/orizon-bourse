@@ -24,7 +24,7 @@ const RULES: { title: string; body: string }[] = [
   { title: "Un ordre attend l'ouverture quand la Bourse est fermée.", body: "Le simulateur suit les horaires de Casablanca et le calendrier des jours fériés." },
   { title: "L'impôt est retenu à chaque vente gagnante.", body: "15 % de la plus-value, et rien sur une perte." },
   { title: "Une donnée manquante reste manquante.", body: "Un tiret remplace un chiffre non publié : aucune valeur n'est estimée à la place de la source." },
-  { title: "Vous pouvez tout essayer sans compte.", body: "Le portefeuille, les favoris et les scores restent alors sur votre appareil." },
+  { title: "Le site se consulte sans compte.", body: "Cours, modules, quiz, actualités, classement et simulateurs sont ouverts. Seul le portefeuille virtuel demande une inscription." },
 ];
 
 export function HomePage() {
@@ -54,10 +54,10 @@ export function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
             <Button asChild size="lg">
-              <Link href="/portefeuille">{t("Ouvrir mon portefeuille")}</Link>
+              <Link href="/bourse">{t("Voir les sociétés cotées")}</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/bourse">{t("Voir les sociétés cotées")}</Link>
+              <Link href="/portefeuille">{t("Ouvrir un portefeuille")}</Link>
             </Button>
           </div>
         </section>
@@ -96,21 +96,21 @@ export function HomePage() {
             {RULES.map((r) => (
               <div key={r.title} className="border-t py-6">
                 <dt className="text-lg font-semibold tracking-tight">{t(r.title)}</dt>
-                <dd className="mt-2 text-base text-muted-foreground">{t(r.body)}</dd>
+                <dd className="mt-2 text-base normal-nums text-muted-foreground">{t(r.body)}</dd>
               </div>
             ))}
           </dl>
         </section>
 
         <section className="mt-20 rounded-3xl bg-action px-6 py-14 text-action-foreground sm:mt-28 sm:px-12 sm:py-20">
-          <h2 className="font-display max-w-3xl text-3xl sm:text-5xl">{t("Votre premier ordre ne demande ni inscription ni carte bancaire.")}</h2>
-          <p className="mt-4 max-w-xl text-lg opacity-80">{t("Le compte est gratuit et sert uniquement au classement, aux ligues et à la synchronisation de vos appareils.")}</p>
+          <h2 className="font-display max-w-3xl text-3xl sm:text-5xl">{t("Entraînez-vous avec 100 000 dirhams fictifs.")}</h2>
+          <p className="mt-4 max-w-xl text-lg opacity-80">{t("Le compte est gratuit et ne demande pas de carte bancaire. Il ouvre un portefeuille virtuel, une place au classement et les ligues.")}</p>
           <div className="mt-8 flex flex-wrap gap-2">
             <Button asChild size="lg" className="bg-action-foreground text-action shadow-none">
-              <Link href="/portefeuille">{t("Ouvrir mon portefeuille")}</Link>
+              <Link href="/inscription">{t("Créer un compte gratuit")}</Link>
             </Button>
             <Button asChild size="lg" variant="ghost" className="border border-action-foreground/30 text-action-foreground hover:bg-action-foreground/10 hover:text-action-foreground">
-              <Link href="/inscription">{t("Créer un compte")}</Link>
+              <Link href="/connexion">{t("Se connecter")}</Link>
             </Button>
           </div>
         </section>

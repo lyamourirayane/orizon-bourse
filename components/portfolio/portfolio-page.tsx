@@ -7,7 +7,7 @@ import { Donut } from "@/components/charts/donut";
 import { LinesChart } from "@/components/charts/lines";
 import { Choice } from "@/components/market/market-page";
 import { Change, toneOf } from "@/components/market/bits";
-import { EmptyState, PageHeader, Section, TEXT_LINK } from "@/components/layout/page";
+import { EmptyState, PageHeader, Section } from "@/components/layout/page";
 import { QuotesNote } from "@/components/layout/session-line";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
@@ -22,6 +22,7 @@ import { useAuth } from "@/lib/stores/auth";
 import { useMarket } from "@/lib/stores/market";
 import { cancelOrder, dismissRejected, loadWallets, resetWallet, useWallets, type Wallet } from "@/lib/stores/wallet";
 import { cn } from "@/lib/utils";
+import { PortfolioGate } from "./account-gate";
 import { OrderForm } from "./order-form";
 
 const tone = (v: number): KpiTone => (Math.abs(v) < 0.005 ? "neutral" : v > 0 ? "positive" : "negative");
@@ -30,8 +31,8 @@ const units = (n: number) => formatNumber(n, { decimals: 0 });
 export function PortfolioPage() {
   const router = useRouter();
   const league = useSearchParams().get("ligue");
-  const { wallets, error, mode } = useWallets();
-  const signedOut = useAuth((s) => s.status === "signed-out");
+  const { wallets, error } = useWallets();
+  const status = useAuth((s) => s.status);
   const wallet = wallets.find((w) => (league ? w.leagueId === league : w.leagueId === null)) ?? wallets.find((w) => w.leagueId === null);
 
   return (
@@ -50,7 +51,9 @@ export function PortfolioPage() {
           options={wallets.map((w) => [w.leagueId ?? "main", w.leagueName ?? t("Portefeuille principal")])}
         />
       ) : null}
-      {wallet ? (
+      {status === "signed-out" || status === "disabled" ? (
+        <PortfolioGate />
+      ) : wallet ? (
         <WalletView key={wallet.id} wallet={wallet} />
       ) : error ? (
         <EmptyState action={t("Réessayer")} onAction={() => void loadWallets()}>
@@ -59,14 +62,6 @@ export function PortfolioPage() {
       ) : (
         <EmptyState className="min-h-96">{t("Chargement du portefeuille.")}</EmptyState>
       )}
-      {mode === "local" && signedOut ? (
-        <p className="mt-14 border-t pt-6 text-base text-muted-foreground">
-          {t("Ce portefeuille est enregistré sur cet appareil seulement. Un compte gratuit ouvre un portefeuille classé, consultable partout.")}{" "}
-          <Link href="/inscription" className={TEXT_LINK}>
-            {t("Créer un compte")}
-          </Link>
-        </p>
-      ) : null}
     </>
   );
 }
@@ -175,7 +170,7 @@ function WalletView({ wallet }: { wallet: Wallet }) {
         </div>
       </div>
 
-      <Section title={t("Votre portefeuille face au MASI")} note={t("Les deux courbes partent de 100 au premier jour suivi. Un point est enregistré chaque jour où vous ouvrez le site.")}>
+      <Section title={t("Votre portefeuille face au MASI")} note={t("Les deux courbes partent de 100 au premier jour suivi. Un point est enregistré chaque jour de séance.")}>
         {series.length < 2 ? (
           <EmptyState>{t("La courbe apparaîtra à partir du deuxième jour.")}</EmptyState>
         ) : (

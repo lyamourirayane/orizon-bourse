@@ -12,7 +12,7 @@ export interface Account {
   isPrincipal: boolean;
 }
 interface AuthState {
-  /** `disabled` : le site tourne sans comptes, tout reste sur l'appareil. */
+  /** `disabled` : le site tourne sans comptes, donc sans portefeuille virtuel. Le reste est ouvert. */
   status: "disabled" | "loading" | "signed-out" | "signed-in";
   userId: string | null;
   account: Account | null;

@@ -2,8 +2,8 @@ import "server-only";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 
 /**
- * Client service_role, réservé aux routes /api. `null` si le serveur n'a pas la clé : les comptes, le classement et
- * les ligues sont alors indisponibles, et le reste du site fonctionne.
+ * Client service_role, réservé aux routes /api. `null` si le serveur n'a pas la clé : les comptes, le portefeuille
+ * virtuel, le classement et les ligues sont alors indisponibles, et le reste du site fonctionne.
  */
 let admin: SupabaseClient | null | undefined;
 
@@ -53,17 +53,31 @@ export async function requireUser(req: Request): Promise<Caller> {
   return { admin: client, user: data.user, isPrincipal, isAdmin: isPrincipal || profile?.role === "admin" };
 }
 
+/** Lecture publique : l'appelant est reconnu s'il est connecté, et reste anonyme sinon. */
+export async function optionalUser(req: Request): Promise<{ admin: SupabaseClient; userId: string | null }> {
+  const client = getAdmin();
+  if (!client) throw new ApiError(503, "accounts-unavailable");
+  const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  const user = token ? (await client.auth.getUser(token)).data.user : null;
+  return { admin: client, userId: user?.id ?? null };
+}
+
 export async function requireAdmin(req: Request): Promise<Caller> {
   const caller = await requireUser(req);
   if (!caller.isAdmin) throw new ApiError(403, "forbidden");
   return caller;
 }
 
+/** Réponse identique pour tous les visiteurs anonymes : le CDN la garde une minute au lieu de relire la base. */
+export const publicJson = (body: unknown): Response =>
+  Response.json(body, { headers: { "cache-control": "public, max-age=0, s-maxage=60", vary: "authorization" } });
+
 /** Enveloppe commune : une erreur attendue garde son code, une erreur imprévue est journalisée et reste opaque. */
 export function handle<A extends unknown[]>(fn: (req: Request, ...args: A) => Promise<unknown>) {
   return async (req: Request, ...args: A): Promise<Response> => {
     try {
-      return Response.json(await fn(req, ...args), { headers: { "cache-control": "no-store" } });
+      const body = await fn(req, ...args);
+      return body instanceof Response ? body : Response.json(body, { headers: { "cache-control": "no-store" } });
     } catch (e) {
       if (e instanceof ApiError) return Response.json({ error: e.code }, { status: e.status });
       console.error(e);

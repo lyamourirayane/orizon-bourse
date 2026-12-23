@@ -16,13 +16,17 @@ npm install
 npm run dev
 ```
 
-Aucune variable n'est obligatoire. Sans Supabase, le portefeuille, les favoris et les scores restent dans le navigateur ; les comptes, le classement et les ligues sont désactivés.
+Aucune variable n'est obligatoire. Sans Supabase, tout le site s'ouvre sauf ce qui demande un compte : le portefeuille virtuel, le classement et les ligues.
 
 Avant de publier une modification :
 
 ```bash
 npm run typecheck && npm run lint && npm test && npm run build
 ```
+
+## Ce qui demande un compte
+
+Seulement le portefeuille virtuel, donc aussi l'inscription à une ligue. Cours, modules, quiz, actualités, macroéconomie, simulateurs et classement se consultent librement. Les favoris et les scores d'un visiteur restent dans son navigateur et rejoignent son compte s'il en crée un.
 
 ## Activer les comptes
 
@@ -41,10 +45,10 @@ Importer le dépôt, ajouter les variables, déployer. `vercel.json` programme d
 
 | Dossier | Rôle |
 | --- | --- |
-| `lib/trading/engine.ts` | Moteur d'ordres : liquidités, coût moyen, impôt de 15 %, ordres limités. Le même code tourne dans le navigateur et sur le serveur. |
+| `lib/trading/engine.ts` | Moteur d'ordres : liquidités, coût moyen, impôt de 15 %, ordres limités. Le serveur exécute les ordres ; le navigateur s'en sert pour afficher le détail avant l'envoi. |
 | `lib/market/session.ts` | Horaires de séance et jours fériés. |
 | `lib/server/` | Cours, portefeuilles, actualités et droits. |
-| `app/api/` | Routes. Pour un compte, le serveur relit lui-même le cours et l'heure : ceux du navigateur sont ignorés. |
+| `app/api/` | Routes. Le serveur relit lui-même le cours et l'heure : ceux du navigateur sont ignorés. |
 | `data/` | Sociétés et cours de l'Académie. |
 | `lib/i18n/dict.ts` | Traductions. La clé est la phrase française. Un test signale toute phrase non traduite. |
 

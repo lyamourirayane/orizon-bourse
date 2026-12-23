@@ -21,7 +21,7 @@ const files = (dir: string): string[] =>
 /** Propriétés de composants et de constantes que le code passe à t() plus loin. */
 const TRANSLATED = new Set(["label", "short", "title", "note", "name", "body", "cta"]);
 const NOT_TEXT = /^[a-z0-9-]+$|^(MASI|MASI 20|FR|EN|AR|Français|English|العربية|Boursenews|AlphaBourse|Le Boursier \(Medias24\)|N)$/;
-const LABEL_FILES = /market-page|macro-page|home-page|metrics|segmented|order-form/;
+const LABEL_FILES = /market-page|macro-page|home-page|metrics|segmented|order-form|account-gate/;
 
 export function usedKeys(): Map<string, string> {
   const keys = new Map<string, string>();

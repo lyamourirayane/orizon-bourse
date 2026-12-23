@@ -1,18 +1,19 @@
 import { z } from "zod";
-import { ApiError, handle, must, requireAdmin, requireUser } from "@/lib/server/supabase";
+import { ApiError, handle, must, optionalUser, publicJson, requireAdmin, requireUser } from "@/lib/server/supabase";
 import type { League } from "@/lib/trading/leaderboard";
 import { emptyWallet } from "@/lib/trading/engine";
 
 export const GET = handle(async (req) => {
-  const { admin, user } = await requireUser(req);
+  const { admin, userId } = await optionalUser(req);
   const leagues = must(await admin.from("leagues").select("id, name, starts_at, ends_at, start_capital").order("starts_at", { ascending: false }).limit(200));
   const members = must(await admin.from("portfolios").select("league_id, user_id").not("league_id", "is", null).limit(50_000));
-  return {
+  const body = {
     leagues: leagues.map((l): League => {
       const mine = members.filter((m) => m.league_id === l.id);
-      return { id: l.id, name: l.name, startsAt: l.starts_at, endsAt: l.ends_at, startCapital: Number(l.start_capital), entrants: mine.length, joined: mine.some((m) => m.user_id === user.id) };
+      return { id: l.id, name: l.name, startsAt: l.starts_at, endsAt: l.ends_at, startCapital: Number(l.start_capital), entrants: mine.length, joined: mine.some((m) => m.user_id === userId) };
     }),
   };
+  return userId ? body : publicJson(body);
 });
 
 const Dates = { name: z.string().trim().min(3).max(60), startsAt: z.iso.datetime({ offset: true }), endsAt: z.iso.datetime({ offset: true }) };

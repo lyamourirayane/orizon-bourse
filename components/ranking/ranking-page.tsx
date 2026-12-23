@@ -7,6 +7,7 @@ import { FormAlert } from "@/components/auth/auth-shell";
 import { Choice } from "@/components/market/market-page";
 import { Change } from "@/components/market/bits";
 import { EmptyState, PageHeader, Section, TEXT_LINK } from "@/components/layout/page";
+import { accountHref } from "@/components/portfolio/account-gate";
 import { Num } from "@/components/simulators/simulators-page";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
@@ -36,9 +37,9 @@ export function RankingPage() {
   const router = useRouter();
   const selected = useSearchParams().get("ligue");
   const { status, account } = useAuth();
-  const signedIn = status === "signed-in";
-  const leagues = useResource<{ leagues: League[] }>(signedIn ? "/api/leagues" : null);
-  const ranking = useResource<Ranking>(signedIn ? `/api/leaderboard${selected ? `?league=${selected}` : ""}` : null);
+  const open = status === "signed-in" || status === "signed-out";
+  const leagues = useResource<{ leagues: League[] }>(open ? "/api/leagues" : null);
+  const ranking = useResource<Ranking>(open ? `/api/leaderboard${selected ? `?league=${selected}` : ""}` : null);
   const list = leagues.data?.leagues ?? [];
   const league = list.find((l) => l.id === selected);
   const refresh = () => {
@@ -48,14 +49,10 @@ export function RankingPage() {
 
   return (
     <>
-      <PageHeader title={t("Classement et ligues")} description={t("Comparez votre portefeuille virtuel à celui des autres membres, ou affrontez-vous dans une ligue à durée limitée.")} actions={account?.isAdmin ? <LeagueDialog onSaved={refresh} /> : null} />
+      <PageHeader title={t("Classement et ligues")} description={t("Les portefeuilles virtuels des membres, classés par performance, et des ligues à durée limitée.")} actions={account?.isAdmin ? <LeagueDialog onSaved={refresh} /> : null} />
       {status === "disabled" ? (
-        <EmptyState href="/portefeuille" action={t("Ouvrir mon portefeuille")}>
-          {t("Les comptes ne sont pas activés sur ce site : le classement est indisponible, votre portefeuille reste sur cet appareil.")}
-        </EmptyState>
-      ) : status === "signed-out" ? (
-        <EmptyState href="/connexion?suite=/classement" action={t("Se connecter")}>
-          {t("Le classement est réservé aux membres.")}
+        <EmptyState href="/bourse" action={t("Parcourir la cote")}>
+          {t("Les comptes ne sont pas encore activés sur ce site : le classement et les ligues ouvriront avec eux.")}
         </EmptyState>
       ) : (
         <>
@@ -68,7 +65,17 @@ export function RankingPage() {
             options={[["main", t("Classement général")], ...list.map((l): [string, string] => [l.id, l.name])]}
           />
           {ranking.data ? (
-            <RankingTable data={ranking.data} />
+            <>
+              <RankingTable data={ranking.data} />
+              {status === "signed-out" ? (
+                <p className="mt-6 text-base text-muted-foreground">
+                  {t("Pour y figurer, ouvrez un portefeuille virtuel.")}{" "}
+                  <Link href={accountHref("/inscription", "/portefeuille")} className={TEXT_LINK}>
+                    {t("Créer un compte gratuit")}
+                  </Link>
+                </p>
+              ) : null}
+            </>
           ) : ranking.error ? (
             <EmptyState action={t("Réessayer")} onAction={ranking.reload}>
               {errorText(ranking.error)}
@@ -142,7 +149,7 @@ function RankingTable({ data }: { data: Ranking }) {
 
 function LeagueRow({ league, onChange }: { league: League; onChange: () => void }) {
   const now = useNow();
-  const account = useAuth((s) => s.account);
+  const { account, status } = useAuth();
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const state = now ? leagueStatus(league, now) : null;
@@ -176,11 +183,15 @@ function LeagueRow({ league, onChange }: { league: League; onChange: () => void 
           <Link href={`/portefeuille?ligue=${league.id}`} className={TEXT_LINK}>
             {t("Ouvrir mon portefeuille de ligue")}
           </Link>
-        ) : state === "running" || state === "upcoming" ? (
+        ) : state !== "running" && state !== "upcoming" ? null : status === "signed-out" ? (
+          <Button asChild>
+            <Link href={accountHref("/inscription", "/classement")}>{t("Rejoindre")}</Link>
+          </Button>
+        ) : (
           <Button disabled={busy} onClick={() => void join()}>
             {t("Rejoindre")}
           </Button>
-        ) : null}
+        )}
         {account?.isAdmin ? <LeagueDialog league={league} onSaved={onChange} /> : null}
         {account?.isPrincipal ? (
           <Confirm

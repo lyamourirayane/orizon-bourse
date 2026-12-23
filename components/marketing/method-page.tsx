@@ -32,7 +32,7 @@ export function MethodPage() {
         t("Pendant le Ramadan, la Bourse annonce des horaires réduits : le simulateur garde ses horaires habituels."),
         t("Une plus-value est taxée à {rate} au moment de la vente. Une moins-value ne réduit pas l'impôt des ventes suivantes, ce qui est plus sévère que la règle fiscale.", { rate: formatPercent(CAPITAL_GAINS_RATE, { decimals: 0 }) }),
         t("Les frais de courtage, les dividendes et la liquidité des titres ne sont pas pris en compte."),
-        t("Avec un compte, le cours et l'heure sont relus par le serveur : ils ne peuvent pas être modifiés depuis le navigateur."),
+        t("Le cours et l'heure d'un ordre sont relus par le serveur : ils ne peuvent pas être modifiés depuis le navigateur."),
         t("Les jours fériés sont connus jusqu'en {year}. Les fêtes religieuses de 2027 sont des dates provisoires.", { year: CALENDAR_LAST_YEAR }),
       ],
     },
@@ -50,8 +50,8 @@ export function MethodPage() {
     {
       title: t("Vos données"),
       items: [
-        t("Sans compte, le portefeuille, les favoris et les scores restent dans ce navigateur."),
-        t("Avec un compte, ils sont enregistrés sur le serveur. Les autres membres voient votre nom affiché, vos liquidités, la valeur et la performance de votre portefeuille, jamais son détail ni votre adresse."),
+        t("Sans compte, vos favoris et vos scores restent dans ce navigateur."),
+        t("Avec un compte, ils sont enregistrés sur le serveur avec votre portefeuille virtuel. Le classement est public : il montre votre nom affiché, vos liquidités, la valeur et la performance de votre portefeuille, jamais son détail ni votre adresse."),
         t("Les graphiques TradingView sont chargés depuis les serveurs de TradingView, qui voit alors votre adresse IP."),
       ],
     },

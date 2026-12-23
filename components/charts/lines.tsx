@@ -41,7 +41,7 @@ export function LinesChart<P extends { x: number }>({
   return (
     <figure className="min-w-0">
       {series.length > 1 ? <Legend items={series.map((s) => ({ ...s, line: true }))} className="mb-4" /> : null}
-      <div dir="ltr" className={height} role="img" aria-label={summary}>
+      <div dir="ltr" className={`${height} overflow-x-clip`} role="img" aria-label={summary}>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height: 288 }}>
           <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
             <CartesianGrid {...GRID} />

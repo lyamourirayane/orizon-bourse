@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { getMarket } from "@/lib/server/quotes";
-import { ApiError, handle, must, requireUser } from "@/lib/server/supabase";
+import { ApiError, handle, must, optionalUser, publicJson } from "@/lib/server/supabase";
 import { rankWallets } from "@/lib/trading/leaderboard";
 import type { WalletState } from "@/lib/trading/engine";
 
 const LIMIT = 100;
 
-/** Classement général, ou d'une ligue (?league=). Les cent premiers, plus la ligne de l'appelant. */
+/** Classement général, ou d'une ligue (?league=). Les cent premiers, plus la ligne de l'appelant s'il est connecté. */
 export const GET = handle(async (req) => {
-  const { admin, user } = await requireUser(req);
+  const { admin, userId } = await optionalUser(req);
   const league = new URL(req.url).searchParams.get("league");
   if (league && !z.uuid().safeParse(league).success) throw new ApiError(400, "bad-request");
   const market = await getMarket();
@@ -19,7 +19,8 @@ export const GET = handle(async (req) => {
   const ranked = rankWallets(
     rows.map((r) => ({ userId: r.user_id, name: names.get(r.user_id) ?? "—", startCapital: Number(r.start_capital), state: r.state })),
     (code) => market.quotes[code]?.price ?? null,
-    user.id,
+    userId,
   );
-  return { rows: ranked.filter((r, i) => i < LIMIT || r.self), total: ranked.length, asOf: market.asOf, stale: market.stale };
+  const body = { rows: ranked.filter((r, i) => i < LIMIT || r.self), total: ranked.length, asOf: market.asOf, stale: market.stale };
+  return userId ? body : publicJson(body);
 });

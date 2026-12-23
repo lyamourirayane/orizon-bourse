@@ -24,8 +24,8 @@ export function AccountPage() {
         {status === "loading" ? (
           <EmptyState>{t("Chargement du compte.")}</EmptyState>
         ) : status === "disabled" ? (
-          <EmptyState href="/portefeuille" action={t("Ouvrir mon portefeuille")}>
-            {t("Le site fonctionne sans inscription : votre portefeuille et vos scores restent sur cet appareil.")}
+          <EmptyState href="/bourse" action={t("Parcourir la cote")}>
+            {t("Le reste du site est ouvert sans compte : vos favoris et vos scores restent sur cet appareil.")}
           </EmptyState>
         ) : (
           <EmptyState href="/connexion?suite=/compte" action={t("Se connecter")}>
@@ -47,7 +47,7 @@ export function AccountPage() {
         }
       />
       <div className="max-w-md">
-        <Section title={t("Nom affiché")} note={t("Visible par les autres membres dans le classement.")}>{account ? <NameForm key={account.name} account={account} /> : null}</Section>
+        <Section title={t("Nom affiché")} note={t("Visible par tous dans le classement.")}>{account ? <NameForm key={account.name} account={account} /> : null}</Section>
         <Section title={t("Mot de passe")}>
           <NewPasswordForm onDone={() => setChanged(true)} />
           {changed ? <div className="mt-4"><FormAlert tone="info">{t("Votre mot de passe a été changé.")}</FormAlert></div> : null}

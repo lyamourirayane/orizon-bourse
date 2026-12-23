@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Donut } from "@/components/charts/donut";
 import { LinesChart } from "@/components/charts/lines";
 import { NewsList } from "@/components/news/news-list";
+import { OrderGate } from "@/components/portfolio/account-gate";
 import { OrderForm } from "@/components/portfolio/order-form";
 import { EmptyState, Section, TEXT_LINK } from "@/components/layout/page";
 import { QuotesNote } from "@/components/layout/session-line";
@@ -17,6 +18,7 @@ import { FUNDAMENTALS_DATE, MODE_LABELS, SECTOR_LABELS, isFloat, tvSymbol, tvUrl
 import { metricGroups, type Metric } from "@/lib/market/metrics";
 import { ytdOf } from "@/lib/market/quotes";
 import type { Side } from "@/lib/trading/engine";
+import { useAuth } from "@/lib/stores/auth";
 import { useMarket } from "@/lib/stores/market";
 import { useWallets } from "@/lib/stores/wallet";
 import { Change, FavouriteButton } from "./bits";
@@ -163,19 +165,21 @@ function OwnChart({ points, loading }: { points: { date: string; close: number }
 function TradeDialog({ company, side }: { company: Company; side: Side }) {
   const wallets = useWallets((s) => s.wallets);
   const main = wallets[0];
+  // Le bouton reste actif sans compte : il explique alors comment en ouvrir un.
+  const visitor = useAuth((s) => s.status === "signed-out" || s.status === "disabled");
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant={side === "buy" ? "default" : "outline"} disabled={!main}>
+        <Button variant={side === "buy" ? "default" : "outline"} disabled={!main && !visitor}>
           {side === "buy" ? t("Acheter") : t("Vendre")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{company.name}</DialogTitle>
-          <DialogDescription>{t("Ordre fictif, avec de l'argent virtuel.")}</DialogDescription>
+          <DialogDescription>{visitor ? t("Les ordres fictifs passent par un portefeuille virtuel, rattaché à un compte.") : t("Ordre fictif, avec de l'argent virtuel.")}</DialogDescription>
         </DialogHeader>
-        {main ? <OrderForm wallets={wallets} walletId={main.id} code={company.code} side={side} /> : null}
+        {visitor ? <OrderGate back={`/bourse/${company.code}`} /> : main ? <OrderForm wallets={wallets} walletId={main.id} code={company.code} side={side} /> : null}
       </DialogContent>
     </Dialog>
   );
